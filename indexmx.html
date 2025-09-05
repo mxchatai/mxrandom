@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адаптивная страница</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        :focus {
+            outline: none;
+        }
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+        body {
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 300;
+            color: #63697f;
+        }
+        .content {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .min-max-labels {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-weight: 500;
+            font-size: 18px;
+        }
+        .min-max-labels > div {
+            display: flex;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .min-max-labels > div:active {
+            transform: scale(0.95);
+        }
+        .menu-btn, .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            background: none;
+            border: none;
+            outline: none;
+            font-weight: 300;
+        }
+        .close-btn {
+            right: auto;
+            left: 12px;
+            display: none;
+        }
+        .menu-btn:active, .close-btn:active {
+            transform: scale(0.95);
+        }
+        .number {
+            font-size: 100px;
+            font-weight: 300;
+            color: #63697f;
+            margin-bottom: 30px;
+            line-height: 1;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .number.banned {
+            color: #ff6666;
+        }
+        .number.animate {
+            transform: scale(1.1);
+        }
+        .spin-button, .ban-button {
+            background-color: #fbff64;
+            color: #63697f;
+            border: none;
+            padding: 10px 25px;
+            font-size: 14px;
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 300;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 130px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            gap: 6px;
+            transition: transform 0.1s;
+        }
+        .ban-button {
+            background-color: rgba(251, 255, 100, 0.4);
+        }
+        .buttons-container {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .spin-button:active, .ban-button:active, .dialog-btn:active {
+            transform: scale(0.95);
+        }
+        .button-icon {
+            width: 16px;
+            height: 16px;
+            color: #63697f;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .dialog {
+            background: white;
+            border-radius: 10px;
+            width: 300px;
+            padding: 20px 18px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        .dialog-label {
+            font-weight: 300;
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: #63697f;
+        }
+        .dialog-input {
+            font-size: 18px;
+            font-weight: 300;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 12px;
+            font-family: 'Unbounded', sans-serif;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+        .dialog-error {
+            color: #ff4d4f;
+            font-size: 14px;
+            font-weight: 300;
+            margin-bottom: 12px;
+            display: none;
+        }
+        .dialog-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .dialog-btn {
+            margin: 0;
+            width: 100%;
+            padding: 12px;
+            font-size: 17px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 300;
+            font-family: 'Unbounded', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+            transition: transform 0.1s;
+        }
+        .btn-cancel {
+            background: #eee;
+            color: #63697f;
+        }
+        .btn-ok {
+            background: #fbff64;
+            color: #63697f;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 320px;
+            height: 100vh;
+            background: #d3d3d3;
+            padding: 20px;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.15);
+            transition: right 0.3s ease;
+            z-index: 20;
+            overflow-y: auto;
+        }
+        .sidebar.open {
+            right: 0;
+        }
+        .sidebar-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #bbb;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 300;
+            color: #2f2f2f;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .sidebar-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .sidebar-item:active {
+            transform: scale(0.98);
+        }
+        .tab-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            z-index: 100;
+            display: none;
+            padding: 60px 20px 20px;
+            overflow-y: auto;
+        }
+        .tab-overlay.active {
+            display: block;
+        }
+        .tab-title {
+            font-size: 24px;
+            font-weight: 300;
+            color: #63697f;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .tab-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #63697f;
+            font-weight: 300;
+            transition: transform 0.1s;
+        }
+        .tab-close:active {
+            transform: scale(0.9);
+        }
+        .settings-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f8f8;
+            border-radius: 8px;
+            position: relative;
+        }
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .settings-label {
+            font-size: 16px;
+            font-weight: 300;
+            color: #63697f;
+        }
+        .default-btn {
+            background: #ddd;
+            color: #666;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 300;
+            font-family: 'Unbounded', sans-serif;
+            transition: transform 0.1s;
+        }
+        .default-btn:active {
+            transform: scale(0.9);
+        }
+        .settings-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 300;
+            font-family: 'Unbounded', sans-serif;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+        .settings-range {
+            width: 100%;
+            margin: 8px 0;
+        }
+        .range-value {
+            font-size: 14px;
+            font-weight: 300;
+            color: #888;
+            text-align: right;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #ddd;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .toggle-switch.active {
+            background: #fbff64;
+        }
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+        .banned-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .banned-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #ffe6e6;
+            border: 2px solid #ff6666;
+            border-radius: 12px;
+            transition: transform 0.1s;
+        }
+        .banned-item:active {
+            transform: scale(0.98);
+        }
+        .banned-value {
+            font-size: 18px;
+            font-weight: 300;
+            color: #cc3333;
+        }
+        .delete-btn {
+            background: #ff6666;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+            font-size: 14px;
+            font-weight: 300;
+            font-family: 'Unbounded', sans-serif;
+        }
+        .delete-btn:active {
+            transform: scale(0.9);
+        }
+        .info-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .info-label {
+            font-weight: 300;
+        }
+        .info-value {
+            font-weight: 300;
+            color: #2f2f2f;
+        }
+        .color-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .color-display {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .color-display:active {
+            transform: scale(0.98);
+        }
+        .color-codes {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+        .color-code {
+            background: #f8f8f8;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Unbounded', monospace;
+            font-weight: 300;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-align: center;
+        }
+        .color-code:active {
+            background: #e0e0e0;
+        }
+        .generate-btn {
+            background: #fbff64;
+            color: #63697f;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 300;
+            font-family: 'Unbounded', sans-serif;
+            transition: transform 0.1s;
+        }
+        .generate-btn:active {
+            transform: scale(0.95);
+        }
+        .suggestions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .prompt-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 300;
+            font-size: 16px;
+            resize: vertical;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+        .suggestion-result {
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #fbff64;
+            font-weight: 300;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+        .loading {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <div class="min-max-labels">
+            <div onclick="showDialog('Изменить минимум', document.querySelector('.min-value').textContent, updateMin)">mini: <span class="min-value">1</span></div>
+            <div onclick="showDialog('Изменить максимум', document.querySelector('.max-value').textContent, updateMax)">max: <span class="max-value">10</span></div>
+        </div>
+        <button class="menu-btn" id="menuBtn" onclick="toggleSidebar()">☰</button>
+        <button class="close-btn" id="closeBtn" onclick="closeTab()">✕</button>
+        <div class="number">0</div>
+        <div class="buttons-container">
+            <button class="spin-button" id="spinButton">
+                <svg class="button-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                крутить
+            </button>
+            <button class="ban-button">
+                <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                запретить
+            </button>
+        </div>
+    </div>
+
+    <div class="overlay" id="customDialogOverlay">
+        <div class="dialog">
+            <div class="dialog-label" id="dialogLabel">Изменить значение</div>
+            <input type="text" id="dialogInput" class="dialog-input" />
+            <div class="dialog-error" id="dialogError"></div>
+            <div class="dialog-buttons">
+                <button class="dialog-btn btn-ok" id="dialogOk">ОК</button>
+                <button class="dialog-btn btn-cancel" id="dialogCancel">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-item" onclick="openTab('settings')">Настройки</div>
+        <div class="sidebar-item" onclick="openTab('banned')">Список заблокированных</div>
+        <div class="sidebar-item" onclick="openTab('colors')">Генератор цветов</div>
+        <div class="sidebar-item" onclick="openTab('suggestions')">Генерация предложений</div>
+    </div>
+
+    <div class="tab-overlay" id="settingsTab">
+        <div class="tab-close" onclick="closeTab()">✕</div>
+        <div class="tab-title">Настройки</div>
+        
+        <div class="settings-group">
+            <div class="settings-header">
+                <label class="settings-label">API ключ OpenRouter</label>
+                <button class="default-btn" onclick="resetApiKey()">по умолчанию</button>
+            </div>
+            <input type="text" class="settings-input" id="apiKeyInput" value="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" oninput="updateApiKey()">
+        </div>
+        
+        <div class="settings-group">
+            <div class="settings-header">
+                <label class="settings-label">Скорость рулетки (мс)</label>
+                <button class="default-btn" onclick="resetSpeed()">по умолчанию</button>
+            </div>
+            <input type="range" class="settings-range" id="speedRange" min="50" max="300" value="100" oninput="updateSpeedValue()">
+            <div class="range-value" id="speedValue">100 мс</div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-header">
+                <label class="settings-label">Количество циклов</label>
+                <button class="default-btn" onclick="resetCycles()">по умолчанию</button>
+            </div>
+            <input type="range" class="settings-range" id="cyclesRange" min="10" max="50" value="25" oninput="updateCyclesValue()">
+            <div class="range-value" id="cyclesValue">25 циклов</div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-header">
+                <label class="settings-label">Анимация масштаба</label>
+                <button class="default-btn" onclick="resetScale()">по умолчанию</button>
+            </div>
+            <input type="range" class="settings-range" id="scaleRange" min="100" max="150" value="110" oninput="updateScaleValue()">
+            <div class="range-value" id="scaleValue">1.10</div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-header">
+                <label class="settings-label">Количество вариантов ответа</label>
+                <button class="default-btn" onclick="resetOptions()">по умолчанию</button>
+            </div>
+            <input type="range" class="settings-range" id="optionsRange" min="1" max="10" value="1" oninput="updateOptionsValue()">
+            <div class="range-value" id="optionsValue">1 вариант</div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-header">
+                <label class="settings-label">Повторы</label>
+                <div class="toggle-switch" id="repeatToggle" onclick="toggleRepeats()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div id="repeatSettings" style="display: none; margin-top: 15px;">
+                <label class="settings-label">Шагов до повтора</label>
+                <input type="range" class="settings-range" id="repeatStepsRange" min="1" max="9" value="5" oninput="updateRepeatStepsValue()">
+                <div class="range-value" id="repeatStepsValue">5 шагов</div>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <span class="info-label">Диапазон:</span>
+            <span class="info-value"><span class="min-value">1</span> - <span class="max-value">10</span></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Всего чисел:</span>
+            <span class="info-value" id="totalNumbers">10</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Заблокировано:</span>
+            <span class="info-value" id="bannedCount">0</span>
+        </div>
+    </div>
+
+    <div class="tab-overlay" id="bannedTab">
+        <div class="tab-close" onclick="closeTab()">✕</div>
+        <div class="tab-title">Заблокированные числа</div>
+        <div class="banned-list" id="bannedList"></div>
+    </div>
+
+    <div class="tab-overlay" id="colorsTab">
+        <div class="tab-close" onclick="closeTab()">✕</div>
+        <div class="tab-title">Генератор цветов</div>
+        <div class="color-container">
+            <div class="color-display" id="colorDisplay" onclick="copyMainColor()"></div>
+            <div class="color-codes" id="colorCodes"></div>
+            <button class="generate-btn" onclick="generateColor()">Сгенерировать новый цвет</button>
+        </div>
+    </div>
+
+    <div class="tab-overlay" id="suggestionsTab">
+        <div class="tab-close" onclick="closeTab()">✕</div>
+        <div class="tab-title">Генерация предложений</div>
+        <div class="suggestions-container">
+            <textarea class="prompt-input" id="promptInput" placeholder="Введите ваш запрос для генерации предложений..."></textarea>
+            <button class="generate-btn" onclick="generateSuggestion()">Сгенерировать предложение</button>
+            <div class="suggestion-result" id="suggestionResult" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentCallback = null;
+        let bannedNumbers = new Set();
+        let lastResult = 0;
+        let resultHistory = [];
+
+        // Настройки рулетки
+        let rouletteSpeed = 100;
+        let rouletteCycles = 25;
+        let animationScale = 1.10;
+        let answerOptions = 1;
+        let allowRepeats = false;
+        let repeatSteps = 5;
+        let openRouterApiKey = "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";
+
+        // Текущий цвет
+        let currentColor = { r: 255, g: 100, b: 100 };
+
+        // Touch events для свайпа
+        let startX = 0;
+        let startY = 0;
+        let isHorizontalSwipe = false;
+        let isDragging = false;
+        const sidebar = document.getElementById('sidebar');
+
+        sidebar.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            isDragging = true;
+            isHorizontalSwipe = false;
+            sidebar.style.transition = 'none';
+        });
+
+        sidebar.addEventListener('touchmove', (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            
+            const currentX = e.touches[0].clientX;
+            const currentY = e.touches[0].clientY;
+            const deltaX = currentX - startX;
+            const deltaY = currentY - startY;
+            
+            if (!isHorizontalSwipe && Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+                isHorizontalSwipe = true;
+            }
+            
+            if (isHorizontalSwipe && deltaX < 0) {
+                e.preventDefault();
+                const newRight = Math.min(0, deltaX);
+                sidebar.style.right = newRight + 'px';
+            }
+        });
+
+        sidebar.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            sidebar.style.transition = 'right 0.3s ease';
+            
+            if (isHorizontalSwipe) {
+                const currentX = e.changedTouches[0].clientX;
+                const deltaX = currentX - startX;
+                
+                if (deltaX < -80) {
+                    sidebar.classList.remove('open');
+                    sidebar.style.right = '';
+                } else {
+                    sidebar.style.right = '0';
+                }
+            }
+        });
+
+        function isValidNumber(str) {
+            return /^-?\d*\.?\d+$/.test(str.trim());
+        }
+
+        function generateRange(min, max, step = 0.1) {
+            const numbers = [];
+            if (Number.isInteger(min) && Number.isInteger(max)) {
+                for (let i = min; i <= max; i++) {
+                    numbers.push(i);
+                }
+            } else {
+                for (let i = min; i <= max; i += step) {
+                    numbers.push(parseFloat(i.toFixed(1)));
+                }
+            }
+            return numbers;
+        }
+
+        function updateRepeatStepsRange() {
+            const min = parseFloat(document.querySelector('.min-value').textContent);
+            const max = parseFloat(document.querySelector('.max-value').textContent);
+            const range = generateRange(min, max);
+            const maxSteps = Math.max(1, range.length - 1);
+            
+            const slider = document.getElementById('repeatStepsRange');
+            slider.max = maxSteps;
+            
+            if (parseInt(slider.value) > maxSteps) {
+                slider.value = maxSteps;
+                updateRepeatStepsValue();
+            }
+        }
+
+        function resetApiKey() {
+            document.getElementById('apiKeyInput').value = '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';
+            updateApiKey();
+        }
+
+        function updateApiKey() {
+            openRouterApiKey = document.getElementById('apiKeyInput').value;
+        }
+
+        function resetSpeed() {
+            document.getElementById('speedRange').value = 100;
+            updateSpeedValue();
+        }
+
+        function resetCycles() {
+            document.getElementById('cyclesRange').value = 25;
+            updateCyclesValue();
+        }
+
+        function resetScale() {
+            document.getElementById('scaleRange').value = 110;
+            updateScaleValue();
+        }
+
+        function resetOptions() {
+            document.getElementById('optionsRange').value = 1;
+            updateOptionsValue();
+        }
+
+        function updateSpeedValue() {
+            rouletteSpeed = parseInt(document.getElementById('speedRange').value);
+            document.getElementById('speedValue').textContent = rouletteSpeed + ' мс';
+        }
+
+        function updateCyclesValue() {
+            rouletteCycles = parseInt(document.getElementById('cyclesRange').value);
+            document.getElementById('cyclesValue').textContent = rouletteCycles + ' циклов';
+        }
+
+        function updateScaleValue() {
+            animationScale = parseInt(document.getElementById('scaleRange').value) / 100;
+            document.getElementById('scaleValue').textContent = animationScale.toFixed(2);
+        }
+
+        function updateOptionsValue() {
+            answerOptions = parseInt(document.getElementById('optionsRange').value);
+            const text = answerOptions === 1 ? '1 вариант' : answerOptions + ' варианта';
+            document.getElementById('optionsValue').textContent = text;
+        }
+
+        function toggleRepeats() {
+            allowRepeats = !allowRepeats;
+            const toggle = document.getElementById('repeatToggle');
+            const settings = document.getElementById('repeatSettings');
+            
+            toggle.classList.toggle('active', allowRepeats);
+            settings.style.display = allowRepeats ? 'block' : 'none';
+            
+            if (!allowRepeats) {
+                resultHistory = [];
+            }
+        }
+
+        function updateRepeatStepsValue() {
+            repeatSteps = parseInt(document.getElementById('repeatStepsRange').value);
+            document.getElementById('repeatStepsValue').textContent = repeatSteps + ' шагов';
+        }
+
+        async function generateSuggestion() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) {
+                alert('Пожалуйста, введите запрос для генерации.');
+                return;
+            }
+
+            const resultDiv = document.getElementById('suggestionResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading">Генерируем предложение...</div>';
+
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${openRouterApiKey}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': window.location.origin,
+                        'X-Title': 'Генератор предложений'
+                    },
+                    body: JSON.stringify({
+                        model: 'google/gemma-3-27b-it:free',
+                        messages: [
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        max_tokens: 500,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const suggestion = data.choices[0].message.content;
+                resultDiv.textContent = suggestion;
+            } catch (error) {
+                console.error('Ошибка при генерации:', error);
+                resultDiv.innerHTML = '<div style="color: #ff6666;">Ошибка при генерации предложения. Проверьте API ключ и подключение к интернету.</div>';
+            }
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + [r, g, b].map(x => {
+                const hex = x.toString(16);
+                return hex.length === 1 ? "0" + hex : hex;
+            }).join("");
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+
+            return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+        }
+
+        function generateColor() {
+            currentColor = {
+                r: Math.floor(Math.random() * 256),
+                g: Math.floor(Math.random() * 256),
+                b: Math.floor(Math.random() * 256)
+            };
+            updateColorDisplay();
+        }
+
+        function updateColorDisplay() {
+            const { r, g, b } = currentColor;
+            const rgb = `rgb(${r}, ${g}, ${b})`;
+            const hex = rgbToHex(r, g, b);
+            const [h, s, l] = rgbToHsl(r, g, b);
+            const hsl = `hsl(${h}, ${s}%, ${l}%)`;
+
+            document.getElementById('colorDisplay').style.backgroundColor = rgb;
+            
+            const codesContainer = document.getElementById('colorCodes');
+            codesContainer.innerHTML = `
+                <div class="color-code" onclick="copyText('${hex}')">HEX: ${hex}</div>
+                <div class="color-code" onclick="copyText('${rgb}')">RGB: ${rgb}</div>
+                <div class="color-code" onclick="copyText('${hsl}')">HSL: ${hsl}</div>
+            `;
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+        }
+
+        function copyMainColor() {
+            const hex = rgbToHex(currentColor.r, currentColor.g, currentColor.b);
+            copyText(hex);
+        }
+
+        function openTab(tabType) {
+            sidebar.classList.remove('open');
+            document.getElementById('menuBtn').style.display = 'none';
+            document.getElementById('closeBtn').style.display = 'block';
+            
+            if (tabType === 'settings') {
+                document.getElementById('settingsTab').classList.add('active');
+                updateSettingsInfo();
+            } else if (tabType === 'banned') {
+                document.getElementById('bannedTab').classList.add('active');
+                updateBannedList();
+            } else if (tabType === 'colors') {
+                document.getElementById('colorsTab').classList.add('active');
+                generateColor();
+            } else if (tabType === 'suggestions') {
+                document.getElementById('suggestionsTab').classList.add('active');
+            }
+        }
+
+        function closeTab() {
+            document.querySelectorAll('.tab-overlay').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById('menuBtn').style.display = 'block';
+            document.getElementById('closeBtn').style.display = 'none';
+        }
+
+        function updateSettingsInfo() {
+            const min = parseFloat(document.querySelector('.min-value').textContent);
+            const max = parseFloat(document.querySelector('.max-value').textContent);
+            const range = generateRange(min, max);
+            document.getElementById('totalNumbers').textContent = range.length;
+            document.getElementById('bannedCount').textContent = bannedNumbers.size;
+            updateRepeatStepsRange();
+        }
+
+        function updateBannedList() {
+            const container = document.getElementById('bannedList');
+            container.innerHTML = '';
+            const banned = Array.from(bannedNumbers).sort((a, b) => a - b);
+            
+            if (banned.length === 0) {
+                container.innerHTML = '<p style="color: #888; text-align: center; margin-top: 40px; font-size: 16px; font-weight: 300;">Нет заблокированных чисел</p>';
+            } else {
+                banned.forEach(num => {
+                    const item = document.createElement('div');
+                    item.className = 'banned-item';
+                    item.innerHTML = `
+                        <span class="banned-value">${num}</span>
+                        <button class="delete-btn" onclick="removeBanned(${num})">✕</button>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+        }
+
+        function removeBanned(number) {
+            bannedNumbers.delete(number);
+            updateBannedList();
+            updateSettingsInfo();
+            
+            const currentNumber = parseFloat(document.querySelector('.number').textContent);
+            if (currentNumber === number) {
+                document.querySelector('.number').classList.remove('banned');
+            }
+        }
+
+        function updateMin(newMinStr) {
+            if (!isValidNumber(newMinStr)) {
+                document.getElementById('dialogError').textContent = 'Введите корректное число (можно отрицательное и десятичное).';
+                document.getElementById('dialogError').style.display = 'block';
+                document.getElementById('dialogInput').focus();
+                return false;
+            }
+            
+            const min = parseFloat(newMinStr);
+            const max = parseFloat(document.querySelector('.max-value').textContent);
+            
+            if (min >= max) {
+                document.getElementById('dialogError').textContent = 'Минимум не может быть больше или равен максимуму.';
+                document.getElementById('dialogError').style.display = 'block';
+                document.getElementById('dialogInput').focus();
+                return false;
+            }
+            
+            document.querySelectorAll('.min-value').forEach(el => el.textContent = newMinStr);
+            bannedNumbers = new Set();
+            resultHistory = [];
+            updateBannedList();
+            updateSettingsInfo();
+            closeDialog();
+            return true;
+        }
+
+        function updateMax(newMaxStr) {
+            if (!isValidNumber(newMaxStr)) {
+                document.getElementById('dialogError').textContent = 'Введите корректное число (можно отрицательное и десятичное).';
+                document.getElementById('dialogError').style.display = 'block';
+                document.getElementById('dialogInput').focus();
+                return false;
+            }
+            
+            const max = parseFloat(newMaxStr);
+            const min = parseFloat(document.querySelector('.min-value').textContent);
+            
+            if (max <= min) {
+                document.getElementById('dialogError').textContent = 'Максимум не может быть меньше или равен минимуму.';
+                document.getElementById('dialogError').style.display = 'block';
+                document.getElementById('dialogInput').focus();
+                return false;
+            }
+            
+            document.querySelectorAll('.max-value').forEach(el => el.textContent = newMaxStr);
+            bannedNumbers = new Set();
+            resultHistory = [];
+            updateBannedList();
+            updateSettingsInfo();
+            closeDialog();
+            return true;
+        }
+
+        function showDialog(title, value, callback) {
+            document.getElementById('dialogLabel').textContent = title;
+            document.getElementById('dialogInput').value = value;
+            document.getElementById('dialogError').style.display = 'none';
+            document.getElementById('customDialogOverlay').style.display = 'flex';
+            document.getElementById('dialogInput').focus();
+            currentCallback = callback;
+        }
+
+        function closeDialog() {
+            document.getElementById('customDialogOverlay').style.display = 'none';
+        }
+
+        async function rouletteSpin(numberDisplay, min, max, banned, callback) {
+            const element = document.querySelector('.number');
+            element.classList.add('animate');
+            element.style.transform = `scale(${animationScale})`;
+            
+            const range = generateRange(min, max);
+            
+            for (let i = 0; i < rouletteCycles; i++) {
+                const rnd = range[Math.floor(Math.random() * range.length)];
+                element.textContent = rnd;
+                element.classList.toggle('banned', banned.has(rnd));
+                await new Promise(r => setTimeout(r, rouletteSpeed));
+            }
+            
+            let available = range.filter(num => !banned.has(num));
+            
+            if (!allowRepeats && resultHistory.length >= repeatSteps) {
+                const recentResults = resultHistory.slice(-repeatSteps);
+                available = available.filter(num => !recentResults.includes(num));
+            }
+            
+            if (available.length === 0) {
+                element.textContent = "Выбрать нечего";
+                element.classList.add('banned');
+            } else {
+                if (answerOptions > 1) {
+                    const results = [];
+                    const shuffled = [...available].sort(() => 0.5 - Math.random());
+                    const count = Math.min(answerOptions, available.length);
+                    for (let i = 0; i < count; i++) {
+                        results.push(shuffled[i]);
+                    }
+                    element.textContent = results.join(', ');
+                    element.classList.remove('banned');
+                    
+                    resultHistory.push(results[0]);
+                    if (resultHistory.length > 50) resultHistory.shift();
+                    
+                    callback(results[0]);
+                } else {
+                    const result = available[Math.floor(Math.random() * available.length)];
+                    element.textContent = result;
+                    element.classList.remove('banned');
+                    
+                    resultHistory.push(result);
+                    if (resultHistory.length > 50) resultHistory.shift();
+                    
+                    callback(result);
+                }
+            }
+            element.classList.remove('animate');
+            element.style.transform = '';
+        }
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('open');
+        }
+
+        document.getElementById('dialogOk').addEventListener('click', () => {
+            const value = document.getElementById('dialogInput').value;
+            currentCallback(value);
+        });
+
+        document.getElementById('dialogCancel').addEventListener('click', closeDialog);
+
+        document.getElementById('dialogInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('dialogOk').click();
+            } else if (e.key === 'Escape') {
+                closeDialog();
+            }
+        });
+
+        document.getElementById('spinButton').addEventListener('click', function() {
+            const min = parseFloat(document.querySelector('.min-value').textContent);
+            const max = parseFloat(document.querySelector('.max-value').textContent);
+            if (min >= max) {
+                alert('Минимум должен быть меньше максимума.');
+                return;
+            }
+            
+            const range = generateRange(min, max);
+            let available = range.filter(num => !bannedNumbers.has(num));
+            
+            if (!allowRepeats && resultHistory.length >= repeatSteps) {
+                const recentResults = resultHistory.slice(-repeatSteps);
+                available = available.filter(num => !recentResults.includes(num));
+            }
+            
+            if (available.length === 0) {
+                const numberDisplay = document.querySelector('.number');
+                numberDisplay.textContent = "Выбрать нечего";
+                numberDisplay.classList.add('banned');
+                return;
+            }
+            
+            rouletteSpin(
+                document.querySelector('.number'),
+                min,
+                max,
+                bannedNumbers,
+                (result) => {
+                    lastResult = result;
+                }
+            );
+        });
+
+        document.querySelector('.ban-button').addEventListener('click', function() {
+            if (!lastResult && lastResult !== 0) return;
+            if (bannedNumbers.has(lastResult)) return;
+            
+            bannedNumbers.add(lastResult);
+            document.querySelector('.number').classList.add('banned');
+            updateBannedList();
+            updateSettingsInfo();
+        });
+
+        // Инициализация
+        function init() {
+            updateBannedList();
+            updateSettingsInfo();
+            generateColor();
+        }
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
